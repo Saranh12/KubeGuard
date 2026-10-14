@@ -1,0 +1,14 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolate-nginx-5b76c668b6-llnrl
+spec:
+  podSelector:
+    matchLabels:
+      app: nginx
+      pod-template-hash: 5b76c668b6
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress: []
+  egress: []

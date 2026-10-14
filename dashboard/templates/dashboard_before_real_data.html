@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KubeGuard Security Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #061722;
+    color: #e8f4ff;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 250px;
+    background: #071c2b;
+    border-right: 1px solid #173b52;
+    padding: 25px 15px;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #19a9ff;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #77a9c9;
+    font-size: 13px;
+    line-height: 1.5;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #173b52;
+}
+
+.nav {
+    margin-top: 20px;
+}
+
+.nav button {
+    width: 100%;
+    padding: 13px 12px;
+    margin-bottom: 5px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #9bc4df;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.nav button:hover,
+.nav button.active {
+    background: #10486a;
+    color: white;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 28px 32px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #173b52;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+.header p {
+    margin: 7px 0 0;
+    color: #68a6ce;
+}
+
+.connection {
+    text-align: right;
+}
+
+.connected {
+    color: #19e69b;
+    font-weight: bold;
+}
+
+.disconnected {
+    color: #ff4264;
+    font-weight: bold;
+}
+
+.updated {
+    color: #6f9ab6;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.refresh {
+    margin-top: 8px;
+    padding: 8px 15px;
+    border: 1px solid #28627e;
+    border-radius: 6px;
+    background: #092537;
+    color: #bce5ff;
+    cursor: pointer;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.section-title {
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #092333;
+    border: 1px solid #17445d;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.card-title {
+    color: #7cb0d0;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card-value {
+    font-size: 29px;
+    font-weight: bold;
+    color: #13a8ff;
+}
+
+.card-small {
+    margin-top: 7px;
+    color: #789bb0;
+    font-size: 12px;
+}
+
+.panel {
+    background: #092333;
+    border: 1px solid #17445d;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.module {
+    background: #071d2c;
+    border: 1px solid #1b465e;
+    border-radius: 8px;
+    padding: 15px;
+    cursor: pointer;
+}
+
+.module:hover {
+    border-color: #159fe8;
+}
+
+.module-number {
+    color: #13a8ff;
+    font-weight: bold;
+}
+
+.module-name {
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+.module-status {
+    margin-top: 8px;
+    color: #19e69b;
+    font-size: 12px;
+}
+
+pre {
+    background: #04131e;
+    border: 1px solid #14374a;
+    padding: 15px;
+    border-radius: 7px;
+    color: #9dd7f5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    color: #76afd0;
+    text-align: left;
+    font-size: 12px;
+    padding: 12px;
+    border-bottom: 1px solid #1b465e;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #123548;
+    font-size: 13px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.badge-green {
+    background: #083f31;
+    color: #19e69b;
+}
+
+.badge-red {
+    background: #4a1525;
+    color: #ff4264;
+}
+
+.badge-blue {
+    background: #093c58;
+    color: #21aeff;
+}
+
+.file-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+}
+
+.file {
+    background: #071c2b;
+    border: 1px solid #153e54;
+    border-radius: 7px;
+    padding: 12px;
+}
+
+.file-name {
+    color: #6fc5ff;
+    word-break: break-all;
+}
+
+.file-meta {
+    color: #718fa2;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.empty {
+    color: #7193a8;
+    padding: 20px;
+    text-align: center;
+}
+
+@media(max-width: 900px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .main {
+        margin-left: 210px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">◆ KubeGuard</div>
+
+    <div class="subtitle">
+        Kubernetes Security Monitoring & Incident Response
+    </div>
+
+    <div class="nav">
+
+        <button class="active" onclick="showSection('dashboard', this)">
+            ◇ Dashboard
+        </button>
+
+        <button onclick="showSection('cluster', this)">
+            ◇ Cluster Overview
+        </button>
+
+        <button onclick="showSection('m1', this)">
+            ◇ M1 Vulnerability Scan
+        </button>
+
+        <button onclick="showSection('m2', this)">
+            ◇ M2 Pod Monitoring
+        </button>
+
+        <button onclick="showSection('m3', this)">
+            ◇ M3 RBAC Audit
+        </button>
+
+        <button onclick="showSection('m4', this)">
+            ◇ M4 Threat Detection
+        </button>
+
+        <button onclick="showSection('m5', this)">
+            ◇ M5 Container Escape
+        </button>
+
+        <button onclick="showSection('m6', this)">
+            ◇ M6 Alerting
+        </button>
+
+        <button onclick="showSection('m7', this)">
+            ◇ M7 Backup
+        </button>
+
+        <button onclick="showSection('m8', this)">
+            ◇ M8 Evidence
+        </button>
+
+        <button onclick="showSection('m9', this)">
+            ◇ M9 Auto-Isolation
+        </button>
+
+        <button onclick="showSection('m10', this)">
+            ◇ M10 Integrity
+        </button>
+
+        <button onclick="showSection('m11', this)">
+            ◇ M11 Forensics
+        </button>
+
+        <button onclick="showSection('files', this)">
+            ◇ Project Files
+        </button>
+
+    </div>
+</aside>
+
+
+<main class="main">
+
+<header class="header">
+
+    <div>
+        <h1>KubeGuard</h1>
+        <p>Kubernetes Security Monitoring & Incident Response</p>
+    </div>
+
+    <div class="connection">
+
+        <div id="connectionStatus" class="connected">
+            ● Checking Cluster...
+        </div>
+
+        <div class="updated">
+            Last Updated:
+            <span id="lastUpdated">-</span>
+        </div>
+
+        <button class="refresh" onclick="loadDashboard()">
+            Refresh
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- ================= DASHBOARD ================= -->
+
+<section id="dashboard" class="section active">
+
+    <div class="section-title">
+        Security Overview
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-title">Kubernetes Cluster</div>
+            <div id="clusterCard" class="card-value">-</div>
+            <div class="card-small">Live cluster connection</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Pods Monitored</div>
+            <div id="podCount" class="card-value">0</div>
+            <div class="card-small">Actual Kubernetes pods</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Suspicious Pods</div>
+            <div id="suspiciousPods" class="card-value">-</div>
+            <div class="card-small">From actual project data</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Vulnerabilities</div>
+            <div id="vulnerabilityCount" class="card-value">-</div>
+            <div class="card-small">Actual M1 result</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Alerts</div>
+            <div id="alertCount" class="card-value">-</div>
+            <div class="card-small">Actual project alerts</div>
+        </div>
+
+    </div>
+
+
+    <div class="panel">
+
+        <h3>Module Execution Status</h3>
+
+        <div class="module-grid">
+
+            <div class="module" onclick="showSection('m1')">
+                <div class="module-number">M1</div>
+                <div class="module-name">Vulnerability Scan</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m2')">
+                <div class="module-number">M2</div>
+                <div class="module-name">Pod Monitoring</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m3')">
+                <div class="module-number">M3</div>
+                <div class="module-name">RBAC Audit</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m4')">
+                <div class="module-number">M4</div>
+                <div class="module-name">Threat Detection</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m5')">
+                <div class="module-number">M5</div>
+                <div class="module-name">Container Escape</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m6')">
+                <div class="module-number">M6</div>
+                <div class="module-name">Alerting</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m7')">
+                <div class="module-number">M7</div>
+                <div class="module-name">Backup</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m8')">
+                <div class="module-number">M8</div>
+                <div class="module-name">Evidence</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m9')">
+                <div class="module-number">M9</div>
+                <div class="module-name">Auto-Isolation</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m10')">
+                <div class="module-number">M10</div>
+                <div class="module-name">Integrity</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+            <div class="module" onclick="showSection('m11')">
+                <div class="module-number">M11</div>
+                <div class="module-name">Forensics</div>
+                <div class="module-status">● Connected</div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="panel">
+
+        <h3>Recent Project Alerts</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>TIME</th>
+                    <th>MODULE</th>
+                    <th>MESSAGE</th>
+                </tr>
+            </thead>
+
+            <tbody id="alertsTable">
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CLUSTER ================= -->
+
+<section id="cluster" class="section">
+
+    <div class="section-title">
+        Cluster Overview
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-title">Cluster Status</div>
+            <div id="clusterStatus" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Nodes</div>
+            <div id="nodeCount" class="card-value">0</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Namespaces</div>
+            <div id="namespaceCount" class="card-value">0</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Pods</div>
+            <div id="clusterPodCount" class="card-value">0</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Nodes</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>NAME</th>
+                    <th>STATUS</th>
+                    <th>VERSION</th>
+                </tr>
+            </thead>
+
+            <tbody id="nodesTable"></tbody>
+
+        </table>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Pods</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>NAME</th>
+                    <th>NAMESPACE</th>
+                    <th>STATUS</th>
+                    <th>RESTARTS</th>
+                </tr>
+            </thead>
+
+            <tbody id="podsTable"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- ================= M1 ================= -->
+
+<section id="m1" class="section">
+
+    <div class="section-title">
+        M1 — Vulnerability Scan
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-title">Critical</div>
+            <div id="m1Critical" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">High</div>
+            <div id="m1High" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Medium</div>
+            <div id="m1Medium" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Low</div>
+            <div id="m1Low" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Total Vulnerabilities</div>
+            <div id="m1Total" class="card-value">-</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Actual M1 Output</h3>
+
+        <pre id="m1Output">Loading...</pre>
+
+    </div>
+
+</section>
+
+
+<!-- ================= M2 ================= -->
+
+<section id="m2" class="section">
+
+    <div class="section-title">
+        M2 — Pod Monitoring
+    </div>
+
+    <div class="panel">
+
+        <h3>Live Pod Monitoring</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>POD</th>
+                    <th>NAMESPACE</th>
+                    <th>STATUS</th>
+                    <th>RESTARTS</th>
+                </tr>
+            </thead>
+
+            <tbody id="m2Pods"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- ================= M3-M11 ================= -->
+
+<section id="m3" class="section">
+    <div class="section-title">M3 — RBAC Audit</div>
+    <div class="panel">
+        <h3>Actual Project Output</h3>
+        <pre id="m3Output">Loading...</pre>
+    </div>
+</section>
+
+<section id="m4" class="section">
+    <div class="section-title">M4 — Threat Detection</div>
+    <div class="panel">
+        <h3>Actual Project Output</h3>
+        <pre id="m4Output">Loading...</pre>
+    </div>
+</section>
+
+<section id="m5" class="section">
+    <div class="section-title">M5 — Container Escape Detection</div>
+    <div class="panel">
+        <h3>Actual Project Output</h3>
+        <pre id="m5Output">Loading...</pre>
+    </div>
+</section>
+
+<section id="m6" class="section">
+    <div class="section-title">M6 — Alerting</div>
+    <div class="panel">
+        <h3>Actual Alerts</h3>
+        <pre id="m6Output">Loading...</pre>
+    </div>
+</section>
+
+<section id="m7" class="section">
+    <div class="section-title">M7 — Backup</div>
+    <div class="panel">
+        <h3>Actual Backups</h3>
+        <div id="backupFiles" class="file-list"></div>
+    </div>
+</section>
+
+<section id="m8" class="section">
+    <div class="section-title">M8 — Evidence Collection</div>
+    <div class="panel">
+        <h3>Actual Evidence</h3>
+        <div id="evidenceFiles" class="file-list"></div>
+    </div>
+</section>
+
+<section id="m9" class="section">
+    <div class="section-title">M9 — Auto-Isolation</div>
+    <div class="panel">
+        <h3>Actual Project Output</h3>
+        <pre id="m9Output">Loading...</pre>
+    </div>
+</section>
+
+<section id="m10" class="section">
+    <div class="section-title">M10 — Evidence Integrity</div>
+    <div class="panel">
+        <h3>Integrity Data</h3>
+        <div id="integrityFiles" class="file-list"></div>
+    </div>
+</section>
+
+<section id="m11" class="section">
+    <div class="section-title">M11 — Forensic Analysis</div>
+    <div class="panel">
+        <h3>Forensic Reports</h3>
+        <div id="reportFiles" class="file-list"></div>
+    </div>
+</section>
+
+
+<!-- ================= FILES ================= -->
+
+<section id="files" class="section">
+
+    <div class="section-title">
+        Project Files
+    </div>
+
+    <div class="panel">
+
+        <h3>Reports</h3>
+
+        <div id="reportsFiles" class="file-list"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Backups</h3>
+
+        <div id="filesBackups" class="file-list"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Evidence</h3>
+
+        <div id="filesEvidence" class="file-list"></div>
+
+    </div>
+
+</section>
+
+
+</main>
+
+
+<script>
+
+let projectData = {};
+let kubernetesData = {};
+let filesData = {};
+
+
+function showSection(id, button = null) {
+
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    const section = document.getElementById(id);
+
+    if (section) {
+        section.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    }
+}
+
+
+function safeValue(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return "-";
+    }
+
+    return value;
+}
+
+
+function renderFiles(containerId, files) {
+
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        return;
+    }
+
+    container.innerHTML = "";
+
+    if (!files || files.length === 0) {
+
+        container.innerHTML =
+            '<div class="empty">No files found</div>';
+
+        return;
+    }
+
+    files.forEach(file => {
+
+        const div = document.createElement("div");
+
+        div.className = "file";
+
+        div.innerHTML = `
+            <div class="file-name">
+                ${escapeHtml(file.name)}
+            </div>
+
+            <div class="file-meta">
+                ${file.type}
+                ${file.size ? " • " + formatBytes(file.size) : ""}
+                <br>
+                ${file.modified}
+            </div>
+        `;
+
+        container.appendChild(div);
+
+    });
+}
+
+
+function formatBytes(bytes) {
+
+    if (!bytes) {
+        return "";
+    }
+
+    const units = [
+        "B",
+        "KB",
+        "MB",
+        "GB"
+    ];
+
+    let i = 0;
+    let value = bytes;
+
+    while (value >= 1024 && i < units.length - 1) {
+        value /= 1024;
+        i++;
+    }
+
+    return value.toFixed(1) + " " + units[i];
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function findValue(object, keys) {
+
+    for (const key of keys) {
+
+        if (
+            object &&
+            object[key] !== undefined &&
+            object[key] !== null
+        ) {
+            return object[key];
+        }
+
+    }
+
+    return null;
+}
+
+
+function renderProjectState() {
+
+    const state =
+        projectData?.project?.state || {};
+
+    const root =
+        state.dashboard ||
+        state ||
+        {};
+
+    /*
+     * We intentionally inspect the real JSON returned
+     * by main.py instead of inventing values.
+     */
+
+    const vulnerabilities =
+        findValue(
+            root,
+            [
+                "total_vulnerabilities",
+                "vulnerabilities",
+                "total"
+            ]
+        );
+
+    document.getElementById(
+        "vulnerabilityCount"
+    ).textContent =
+        safeValue(vulnerabilities);
+
+
+    document.getElementById(
+        "lastUpdated"
+    ).textContent =
+        projectData?.project?.last_updated || "-";
+
+
+    const alerts =
+        filesData?.logs || [];
+
+    document.getElementById(
+        "alertCount"
+    ).textContent =
+        alerts.length;
+
+
+    renderModuleOutput(
+        "m3Output",
+        root.m3 || root.rbac || root.module3
+    );
+
+    renderModuleOutput(
+        "m4Output",
+        root.m4 || root.threat_detection || root.module4
+    );
+
+    renderModuleOutput(
+        "m5Output",
+        root.m5 || root.escape_detection || root.module5
+    );
+
+    renderModuleOutput(
+        "m6Output",
+        root.m6 || root.alerting || root.module6
+    );
+
+    renderModuleOutput(
+        "m9Output",
+        root.m9 || root.isolation || root.module9
+    );
+
+
+    const m1 =
+        root.m1 ||
+        root.vulnerability_scan ||
+        root.module1 ||
+        root;
+
+    document.getElementById(
+        "m1Critical"
+    ).textContent =
+        safeValue(
+            findValue(
+                m1,
+                ["critical", "Critical"]
+            )
+        );
+
+    document.getElementById(
+        "m1High"
+    ).textContent =
+        safeValue(
+            findValue(
+                m1,
+                ["high", "High"]
+            )
+        );
+
+    document.getElementById(
+        "m1Medium"
+    ).textContent =
+        safeValue(
+            findValue(
+                m1,
+                ["medium", "Medium"]
+            )
+        );
+
+    document.getElementById(
+        "m1Low"
+    ).textContent =
+        safeValue(
+            findValue(
+                m1,
+                ["low", "Low"]
+            )
+        );
+
+    document.getElementById(
+        "m1Total"
+    ).textContent =
+        safeValue(
+            findValue(
+                m1,
+                [
+                    "total",
+                    "total_vulnerabilities",
+                    "vulnerabilities"
+                ]
+            )
+        );
+
+
+    document.getElementById(
+        "m1Output"
+    ).textContent =
+        JSON.stringify(
+            m1,
+            null,
+            2
+        );
+}
+
+
+function renderModuleOutput(id, data) {
+
+    const element =
+        document.getElementById(id);
+
+    if (!element) {
+        return;
+    }
+
+    if (
+        data === undefined ||
+        data === null
+    ) {
+
+        element.textContent =
+            "No recorded data available.";
+
+        return;
+    }
+
+    element.textContent =
+        typeof data === "string"
+            ? data
+            : JSON.stringify(
+                data,
+                null,
+                2
+            );
+}
+
+
+function renderKubernetes() {
+
+    const data =
+        kubernetesData || {};
+
+    const connected =
+        data.connected === true;
+
+    document.getElementById(
+        "clusterCard"
+    ).textContent =
+        connected
+            ? "CONNECTED"
+            : "DISCONNECTED";
+
+
+    document.getElementById(
+        "clusterStatus"
+    ).textContent =
+        connected
+            ? "CONNECTED"
+            : "DISCONNECTED";
+
+
+    document.getElementById(
+        "nodeCount"
+    ).textContent =
+        (data.nodes || []).length;
+
+
+    document.getElementById(
+        "namespaceCount"
+    ).textContent =
+        (data.namespaces || []).length;
+
+
+    document.getElementById(
+        "clusterPodCount"
+    ).textContent =
+        (data.pods || []).length;
+
+
+    document.getElementById(
+        "podCount"
+    ).textContent =
+        (data.pods || []).length;
+
+
+    document.getElementById(
+        "connectionStatus"
+    ).textContent =
+        connected
+            ? "● Cluster Connected"
+            : "● Cluster Disconnected";
+
+
+    document.getElementById(
+        "connectionStatus"
+    ).className =
+        connected
+            ? "connected"
+            : "disconnected";
+
+
+    const nodesTable =
+        document.getElementById(
+            "nodesTable"
+        );
+
+    nodesTable.innerHTML = "";
+
+    (data.nodes || []).forEach(node => {
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHtml(node.name)}</td>
+            <td>
+                <span class="badge ${
+                    node.ready === "True"
+                        ? "badge-green"
+                        : "badge-red"
+                }">
+                    ${
+                        node.ready === "True"
+                            ? "Ready"
+                            : safeValue(node.ready)
+                    }
+                </span>
+            </td>
+            <td>${escapeHtml(node.version)}</td>
+        `;
+
+        nodesTable.appendChild(row);
+
+    });
+
+
+    const podsTable =
+        document.getElementById(
+            "podsTable"
+        );
+
+    podsTable.innerHTML = "";
+
+
+    const m2Pods =
+        document.getElementById(
+            "m2Pods"
+        );
+
+    m2Pods.innerHTML = "";
+
+
+    (data.pods || []).forEach(pod => {
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHtml(pod.name)}</td>
+            <td>${escapeHtml(pod.namespace)}</td>
+            <td>
+                <span class="badge badge-green">
+                    ${escapeHtml(pod.status)}
+                </span>
+            </td>
+            <td>${safeValue(pod.restarts)}</td>
+        `;
+
+        podsTable.appendChild(row);
+
+        m2Pods.appendChild(
+            row.cloneNode(true)
+        );
+
+    });
+}
+
+
+function renderAlerts() {
+
+    const table =
+        document.getElementById(
+            "alertsTable"
+        );
+
+    table.innerHTML = "";
+
+    const logs =
+        filesData?.logs || [];
+
+    if (logs.length === 0) {
+
+        table.innerHTML =
+            `<tr>
+                <td colspan="3" class="empty">
+                    No alert log files found
+                </td>
+            </tr>`;
+
+        return;
+    }
+
+    logs.slice(0, 10).forEach(log => {
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHtml(log.modified)}</td>
+            <td>LOG</td>
+            <td>${escapeHtml(log.name)}</td>
+        `;
+
+        table.appendChild(row);
+
+    });
+}
+
+
+async function loadDashboard() {
+
+    try {
+
+        const response =
+            await fetch("/api/all");
+
+        if (!response.ok) {
+            throw new Error(
+                "API request failed"
+            );
+        }
+
+        const data =
+            await response.json();
+
+        projectData =
+            data.project || {};
+
+        filesData =
+            data.files || {};
+
+        kubernetesData =
+            data.kubernetes || {};
+
+        renderProjectState();
+
+        renderKubernetes();
+
+        renderAlerts();
+
+
+        renderFiles(
+            "backupFiles",
+            filesData.backups
+        );
+
+        renderFiles(
+            "evidenceFiles",
+            filesData.evidence
+        );
+
+        renderFiles(
+            "integrityFiles",
+            filesData.integrity
+        );
+
+        renderFiles(
+            "reportFiles",
+            filesData.reports
+        );
+
+        renderFiles(
+            "reportsFiles",
+            filesData.reports
+        );
+
+        renderFiles(
+            "filesBackups",
+            filesData.backups
+        );
+
+        renderFiles(
+            "filesEvidence",
+            filesData.evidence
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "connectionStatus"
+        ).textContent =
+            "● Dashboard API Error";
+
+        document.getElementById(
+            "connectionStatus"
+        ).className =
+            "disconnected";
+
+    }
+}
+
+
+setInterval(
+    loadDashboard,
+    10000
+);
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

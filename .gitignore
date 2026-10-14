@@ -1,0 +1,34 @@
+.env
+# Demo virtual environment
+kubeguard_dashboard_demo/venv_demo/
+
+# Python virtual environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE settings
+.vscode/
+.idea/
+# Generated Kubernetes backups; may contain secrets
+backups/
+
+# Local security evidence and generated data
+evidence/
+integrity/
+logs/
+reports/
+
+# Demo project and archive
+kubeguard_dashboard_demo/
+kubeguard_dashboard_demo.zip
+dashboard_old_m12_final/
+
+# Temporary test workload
+resource-stress-test.yaml
